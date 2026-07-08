@@ -3,7 +3,7 @@
 import { OutputType, parseArguments } from "./arguments";
 import { AuthInfo, fetchAccessToken, fetchAuthCode, refreshAccessToken } from "./auth";
 import { encodeCsv } from "./csv-encode";
-import { fetchOpenApi, fetchRecordSchema, fetchRecordTypes, schemaToFieldTable } from "./metadata";
+import { fetchOpenApi, fetchRecordSchema, fetchRecordTypes, FieldRow, schemaToFieldTable } from "./metadata";
 import { getAccountInfo, storeAccountInfo, updateLastUsed } from "./storage";
 
 (async () => {
@@ -79,12 +79,16 @@ import { getAccountInfo, storeAccountInfo, updateLastUsed } from "./storage";
 
 })();
 
-function truncateDescription(row: Record<string, string | boolean>): Record<string, string | boolean> {
+function truncateDescription(row: FieldRow): FieldRow {
     const description = row.Description;
-    if (typeof description !== 'string' || description.length <= 60) {
+    if (!description || description.length <= 60) {
         return row;
     }
-    return { ...row, Description: description.slice(0, 59) + '…' };
+    const codePoints = [...description];
+    if (codePoints.length <= 60) {
+        return row;
+    }
+    return { ...row, Description: codePoints.slice(0, 59).join('') + '…' };
 }
 
 async function fetchAllSchemas(accountInfo: AuthInfo, recordTypes: string[]) {

@@ -16,11 +16,11 @@ export async function fetchOpenApi(authInfo: AuthInfo, recordTypes: string[]): P
     return await fetchMetadata(authInfo, path, 'application/swagger+json');
 }
 
-export function schemaToFieldTable(schema: RecordSchema, includeDescriptions = false): Array<Record<string, string | boolean>> {
+export function schemaToFieldTable(schema: RecordSchema, includeDescriptions = false): FieldRow[] {
     const rows = Object.entries(schema.properties ?? {}).map(([name, prop]) => ({
         Field: name,
         Type: describeType(prop),
-        Label: prop.title ?? '',
+        Label: decodeHtmlEntities(prop.title ?? ''),
         ...(includeDescriptions ? { Description: decodeHtmlEntities(prop.description ?? '') } : {}),
     }));
     rows.sort((a, b) => a.Field.localeCompare(b.Field));
@@ -52,18 +52,17 @@ function describeType(prop: SchemaProperty): string {
     return prop.type ?? 'unknown';
 }
 
+const NAMED_ENTITIES = new Map(Object.entries({
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+}));
+
 function decodeHtmlEntities(s: string): string {
-    const named: Record<string, string> = {
-        amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
-    };
-    return s.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity) => {
-        if (entity.startsWith('#x') || entity.startsWith('#X')) {
-            return String.fromCodePoint(parseInt(entity.slice(2), 16));
+    return s.replace(/&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));/g, (match, dec, hex, name) => {
+        if (name !== undefined) {
+            return NAMED_ENTITIES.get(name) ?? match;
         }
-        if (entity.startsWith('#')) {
-            return String.fromCodePoint(parseInt(entity.slice(1), 10));
-        }
-        return named[entity] ?? match;
+        const codePoint = hex !== undefined ? parseInt(hex, 16) : parseInt(dec, 10);
+        return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : match;
     });
 }
 
@@ -88,6 +87,13 @@ async function fetchMetadata(authInfo: AuthInfo, path: string, accept?: string):
         process.exit(1);
     }
     return data;
+}
+
+export type FieldRow = {
+    Field: string;
+    Type: string;
+    Label: string;
+    Description?: string;
 }
 
 export type RecordSchema = {

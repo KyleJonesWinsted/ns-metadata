@@ -1,13 +1,13 @@
 {
   "name": "ns-metadata-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CLI for fetching record metadata from NetSuite",
   "main": "dist/index.js",
   "bin": {
     "nsmeta": "dist/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && chmod +x dist/index.js",
     "prepublishOnly": "tsc"
   },
   "author": "Kyle Jones (KyleJonesWinsted@gmail.com)",

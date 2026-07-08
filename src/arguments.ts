@@ -77,10 +77,20 @@ function parseArgument(flag: string): string | undefined {
     return process.argv[index + 1];
 }
 
+function getVersion(): string {
+    try {
+        return require('../package.json').version;
+    } catch {
+        return 'unknown';
+    }
+}
+
 export const usageString = `
+NS Metadata CLI v${getVersion()}
+
 Usage:
 
-    nsmeta [-a account] [-r recordtype] [-csv | -json | -openapi]
+    nsmeta [-a account] [-r recordtype] [-desc] [-csv | -json | -openapi]
 
     -help     View a full list of arguments
 
