@@ -29,20 +29,6 @@ Authentication into NetSuite is accomplished in the browser via OAuth 2.0. You m
 - Setup -> REST Web Services
 - Setup -> Log in using OAuth 2.0 Access Tokens
 
-### Integration Record Setup
-
-This tool uses its own integration record (separate from suiteql-cli). To create it, in any one of your accounts go to Setup -> Integration -> Manage Integrations -> New and configure:
-
-- **Name:** NS Metadata CLI
-- **Token-Based Authentication:** unchecked
-- **OAuth 2.0:** check **Authorization Code Grant** and **Public Client** (enables PKCE, no client secret)
-- **Scope:** check **REST Web Services**
-- **Redirect URI:** `http://localhost:4001`
-
-Save the record and copy the **Client ID** shown at the bottom of the confirmation page (it is only displayed once), then set it as `INTEGRATION_CLIENT_ID` in `src/auth.ts` and rebuild.
-
-The integration only needs to be created once. When you log in to your other accounts, NetSuite provisions the integration record there automatically. Some account administrators may limit access to new integrations; if this is the case, speak to your NetSuite account admin about enabling the "NS Metadata CLI" integration record.
-
 ### Examples
 
 List all record types in an account:
@@ -72,16 +58,16 @@ nsmeta -r customer,salesorder,invoice -openapi > netsuite-api.json
 
 ### Arguments
 
-| Flag     | Definition                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------- |
-| -help    | View a full list of arguments                                                                     |
-| -a       | Account nickname to fetch metadata from. If none is provided, the last used account will be used  |
-| -r       | Record type(s) to fetch metadata for. Multiple types can be comma-separated                       |
+| Flag     | Definition                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------ |
+| -help    | View a full list of arguments                                                                    |
+| -a       | Account nickname to fetch metadata from. If none is provided, the last used account will be used |
+| -r       | Record type(s) to fetch metadata for. Multiple types can be comma-separated                      |
 | -csv     | Outputs the field table or record type list as CSV. Default output is a table                    |
-| -json    | Outputs the raw JSON Schema (or the record type list) as JSON. Default output is a table          |
-| -openapi | Outputs an OpenAPI 3.0 document for the record type(s)                                            |
-| -list    | Lists all accounts and their expiration status                                                    |
-| -reset   | Removes all account authentication data.                                                          |
+| -json    | Outputs the raw JSON Schema (or the record type list) as JSON. Default output is a table         |
+| -openapi | Outputs an OpenAPI 3.0 document for the record type(s)                                           |
+| -list    | Lists all accounts and their expiration status                                                   |
+| -reset   | Removes all account authentication data.                                                         |
 
 ## Development
 
