@@ -65,7 +65,7 @@ import { getAccountInfo, storeAccountInfo, updateLastUsed } from "./storage";
 
     if (args.outputType === OutputType.csv) {
         const rows = Object.entries(schemas).flatMap(([recordType, schema]) =>
-            schemaToFieldTable(schema).map((row) => args.records.length > 1 ? { Record: recordType, ...row } : row)
+            schemaToFieldTable(schema, args.includeDescriptions).map((row) => args.records.length > 1 ? { Record: recordType, ...row } : row)
         );
         return process.stdout.write(encodeCsv(rows));
     }
@@ -74,10 +74,18 @@ import { getAccountInfo, storeAccountInfo, updateLastUsed } from "./storage";
         if (args.records.length > 1) {
             console.log('\n' + recordType);
         }
-        console.table(schemaToFieldTable(schema));
+        console.table(schemaToFieldTable(schema, args.includeDescriptions).map(truncateDescription));
     }
 
 })();
+
+function truncateDescription(row: Record<string, string | boolean>): Record<string, string | boolean> {
+    const description = row.Description;
+    if (typeof description !== 'string' || description.length <= 60) {
+        return row;
+    }
+    return { ...row, Description: description.slice(0, 59) + '…' };
+}
 
 async function fetchAllSchemas(accountInfo: AuthInfo, recordTypes: string[]) {
     const entries = await Promise.all(recordTypes.map(async (recordType) => {

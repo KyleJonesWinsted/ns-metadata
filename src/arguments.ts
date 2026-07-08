@@ -16,6 +16,7 @@ export type Args = {
     account: string | undefined,
     records: string[],
     outputType: OutputType,
+    includeDescriptions: boolean,
 }
 
 export async function parseArguments(): Promise<Args> {
@@ -38,6 +39,7 @@ export async function parseArguments(): Promise<Args> {
         account: parseArgument(argumentFlags.account),
         records,
         outputType: getOutputType(),
+        includeDescriptions: process.argv.includes('-desc'),
     }
 }
 
@@ -89,6 +91,10 @@ Usage:
               Multiple types can be comma-separated (e.g. customer,salesorder).
               If none is provided, all available record types are listed
 
+    -desc     Includes field descriptions in the field table.
+              Descriptions are truncated in table output; use -csv
+              for the full text
+
     -csv      Outputs the field table or record type list as CSV.
               Default output is a table
 
@@ -105,6 +111,7 @@ Examples:
 
     List all record types:            nsmeta -a production
     Field table for a record:         nsmeta -a production -r salesorder
+    Fields with descriptions as CSV:  nsmeta -r salesorder -desc -csv
     Raw JSON Schema for a record:     nsmeta -r salesorder -json > salesorder.json
     OpenAPI doc for multiple records: nsmeta -r customer,salesorder -openapi > api.json
 `;

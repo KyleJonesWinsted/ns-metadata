@@ -16,13 +16,12 @@ export async function fetchOpenApi(authInfo: AuthInfo, recordTypes: string[]): P
     return await fetchMetadata(authInfo, path, 'application/swagger+json');
 }
 
-export function schemaToFieldTable(schema: RecordSchema): Array<Record<string, string | boolean>> {
-    const required = new Set(schema.required ?? []);
+export function schemaToFieldTable(schema: RecordSchema, includeDescriptions = false): Array<Record<string, string | boolean>> {
     const rows = Object.entries(schema.properties ?? {}).map(([name, prop]) => ({
         Field: name,
         Type: describeType(prop),
         Label: prop.title ?? '',
-        Required: required.has(name),
+        ...(includeDescriptions ? { Description: decodeHtmlEntities(prop.description ?? '') } : {}),
     }));
     rows.sort((a, b) => a.Field.localeCompare(b.Field));
     return rows;
@@ -53,6 +52,21 @@ function describeType(prop: SchemaProperty): string {
     return prop.type ?? 'unknown';
 }
 
+function decodeHtmlEntities(s: string): string {
+    const named: Record<string, string> = {
+        amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+    };
+    return s.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity) => {
+        if (entity.startsWith('#x') || entity.startsWith('#X')) {
+            return String.fromCodePoint(parseInt(entity.slice(2), 16));
+        }
+        if (entity.startsWith('#')) {
+            return String.fromCodePoint(parseInt(entity.slice(1), 10));
+        }
+        return named[entity] ?? match;
+    });
+}
+
 function refName(ref: string): string {
     const parts = ref.split('/');
     return parts[parts.length - 1];
@@ -79,7 +93,6 @@ async function fetchMetadata(authInfo: AuthInfo, path: string, accept?: string):
 export type RecordSchema = {
     type: string;
     properties: Record<string, SchemaProperty>;
-    required?: string[];
     [key: string]: any;
 }
 

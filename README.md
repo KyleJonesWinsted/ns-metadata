@@ -41,9 +41,9 @@ View the fields of a record type as a table:
 nsmeta -a production -r salesorder
 ```
 
-Write the fields of a record type to a CSV file:
+Write the fields of a record type, with descriptions, to a CSV file:
 ```bash
-nsmeta -r salesorder -csv > salesorder-fields.csv
+nsmeta -r salesorder -desc -csv > salesorder-fields.csv
 ```
 
 Save the raw JSON Schema of a record type:
@@ -63,6 +63,7 @@ nsmeta -r customer,salesorder,invoice -openapi > netsuite-api.json
 | -help    | View a full list of arguments                                                                    |
 | -a       | Account nickname to fetch metadata from. If none is provided, the last used account will be used |
 | -r       | Record type(s) to fetch metadata for. Multiple types can be comma-separated                      |
+| -desc    | Includes field descriptions in the field table (truncated in table output; full text in CSV)     |
 | -csv     | Outputs the field table or record type list as CSV. Default output is a table                    |
 | -json    | Outputs the raw JSON Schema (or the record type list) as JSON. Default output is a table         |
 | -openapi | Outputs an OpenAPI 3.0 document for the record type(s)                                           |
